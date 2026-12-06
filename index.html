@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#120626">
+<title>✦ 塔罗盲抽 · 心灵指引 ✦</title>
+<style>
+/* ============================================================
+   基础与主题变量
+   ============================================================ */
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --purple:#120626;
+  --gold:#ffd700;
+  --gold-soft:#ffe9a8;
+  --cyan:#00f0ff;
+  --ink:#f6ecff;
+}
+html,body{min-height:100%}
+body{
+  font-family:"PingFang SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:radial-gradient(ellipse at 50% -10%,#301259 0%,#1a0836 38%,#120626 68%,#080212 100%);
+  color:var(--ink);
+  overflow-x:hidden;
+  min-height:100vh;
+  position:relative;
+  -webkit-tap-highlight-color:transparent;
+}
+
+/* ============================================================
+   背景：星空 + 极光呼吸光晕（纯 CSS 动画）
+   ============================================================ */
+#sky{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.star{
+  position:absolute;
+  width:var(--s);height:var(--s);
+  background:#fff;
+  border-radius:50%;
+  opacity:.25;
+  box-shadow:0 0 6px rgba(255,255,255,.7);
+  animation:twinkle var(--d) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes twinkle{from{opacity:.12;transform:scale(.6)}to{opacity:.9;transform:scale(1.35)}}
+.aurora{
+  position:absolute;border-radius:50%;filter:blur(90px);
+  animation:breathe 9s ease-in-out infinite alternate;
+}
+.aurora.a1{width:60vw;height:60vw;background:var(--cyan);top:-26vw;left:-16vw;opacity:.14}
+.aurora.a2{width:52vw;height:52vw;background:#7a3cff;bottom:-20vw;right:-14vw;opacity:.20;animation-delay:-4s}
+.aurora.a3{width:38vw;height:38vw;background:var(--gold);top:38%;left:34%;opacity:.07;animation-delay:-2s}
+@keyframes breathe{from{transform:scale(.9);opacity:.08}to{transform:scale(1.25);opacity:.24}}
+
+/* ============================================================
+   页面容器与标题
+   ============================================================ */
+.app{position:relative;z-index:2;max-width:980px;margin:0 auto;padding:40px 16px 64px;text-align:center}
+.title{
+  font-size:clamp(24px,6vw,40px);
+  font-weight:700;
+  letter-spacing:3px;
+  background:linear-gradient(100deg,#fff6cf 0%,var(--gold) 42%,#fff3c4 58%,#d9a62a 100%);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 14px rgba(255,215,0,.35));
+}
+.subtitle{margin-top:10px;font-size:clamp(12px,2.8vw,14px);color:#cbb6e8;letter-spacing:2px}
+.divider{width:min(300px,70%);height:1px;margin:22px auto 8px;
+  background:linear-gradient(90deg,transparent,rgba(255,215,0,.65),transparent)}
+
+/* ============================================================
+   卡牌通用结构（3D 翻转）
+   ============================================================ */
+.card{
+  width:clamp(96px,25vw,158px);
+  aspect-ratio:.62;
+  position:relative;
+  perspective:1200px;
+  cursor:pointer;
+  transition:transform .3s ease;
+}
+.card-inner{
+  position:absolute;inset:0;
+  transform-style:preserve-3d;
+  transition:transform .9s cubic-bezier(.2,.8,.25,1);
+}
+.card.flipped .card-inner{transform:rotateY(180deg)}
+.card-face{
+  position:absolute;inset:0;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+  border-radius:9px;
+  overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+/* 牌背：CSS 渐变 + SVG 金色几何星月 */
+.card-back{
+  flex-direction:column;
+  background:
+    radial-gradient(circle at 50% 42%,rgba(255,215,0,.15),transparent 58%),
+    linear-gradient(150deg,#26104a,#10051f 55%,#1d0a36);
+  border:2px solid rgba(255,215,0,.62);
+  box-shadow:inset 0 0 0 4px rgba(255,215,0,.07),0 0 18px rgba(255,215,0,.3),0 12px 30px rgba(0,0,0,.55);
+}
+.card-back::before{
+  content:"";position:absolute;inset:7px;
+  border:1px solid rgba(255,215,0,.34);border-radius:4px;pointer-events:none;
+}
+.back-svg{width:100%;height:100%;filter:drop-shadow(0 0 3px rgba(255,215,0,.5))}
+/* 牌面：深色渐变 + 金边 + 优雅排版 */
+.card-front{
+  transform:rotateY(180deg);
+  flex-direction:column;gap:5px;
+  padding:10px 5px;text-align:center;
+  background:
+    radial-gradient(circle at 50% 26%,rgba(0,240,255,.12),transparent 58%),
+    linear-gradient(160deg,#2b1252,#120626 55%,#1e0b38);
+  border:2px solid var(--gold);
+  box-shadow:inset 0 0 26px rgba(255,215,0,.13),0 0 24px rgba(255,215,0,.34),0 14px 34px rgba(0,0,0,.6);
+}
+.front-emoji{font-size:clamp(26px,6.4vw,42px);line-height:1.1;filter:drop-shadow(0 0 8px rgba(255,215,0,.5))}
+.front-en{font-family:Georgia,"Times New Roman",serif;font-size:clamp(9px,2.3vw,12px);color:var(--gold-soft);letter-spacing:.5px}
+.front-cn{font-size:clamp(16px,4vw,24px);font-weight:700;color:#fff;text-shadow:0 0 12px rgba(255,215,0,.65)}
+.front-kw{font-size:clamp(8px,1.9vw,10px);color:var(--gold);opacity:.82;line-height:1.4}
+.ori-badge{
+  position:absolute;top:7px;right:7px;
+  font-size:9px;padding:2px 6px;border-radius:20px;
+  background:rgba(255,215,0,.15);border:1px solid rgba(255,215,0,.5);color:var(--gold-soft);
+}
+.ori-badge.rev{background:rgba(0,240,255,.12);border-color:rgba(0,240,255,.5);color:#a9f6ff}
+.card-front.is-reversed .front-emoji{transform:rotate(180deg)}
+
+/* ============================================================
+   首页：单张悬浮发光牌 + 主按钮
+   ============================================================ */
+.hero{margin:26px auto 6px}
+.hero .card{width:clamp(140px,34vw,190px);cursor:default;animation:float 5s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-14px) rotate(1deg)}}
+.hero.shuffling .card{animation:shuffleShake .18s linear infinite}
+@keyframes shuffleShake{
+  0%{transform:translate(0,0) rotate(0)}
+  25%{transform:translate(-9px,-6px) rotate(-7deg)}
+  50%{transform:translate(7px,4px) rotate(6deg)}
+  75%{transform:translate(-5px,7px) rotate(-4deg)}
+  100%{transform:translate(0,0) rotate(0)}
+}
+.hero.vanish{opacity:0;transform:scale(.7) rotate(18deg);transition:opacity .45s ease,transform .45s ease;pointer-events:none}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:none;border-radius:999px;cursor:pointer;
+  padding:14px 28px;
+  font-size:clamp(13px,3.2vw,16px);font-weight:700;letter-spacing:1px;
+  color:#2a1600;
+  background:linear-gradient(100deg,#ffe9a8,var(--gold) 45%,#d9a62a);
+  box-shadow:0 0 22px rgba(255,215,0,.38),0 8px 24px rgba(0,0,0,.4);
+  transition:transform .25s ease,box-shadow .25s ease,filter .25s ease;
+}
+.btn:hover{transform:translateY(-3px);box-shadow:0 0 34px rgba(255,215,0,.6),0 12px 28px rgba(0,0,0,.45);filter:brightness(1.06)}
+.btn:active{transform:translateY(0)}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.btn.ghost{
+  color:var(--gold-soft);
+  background:linear-gradient(100deg,rgba(255,215,0,.16),rgba(0,240,255,.12));
+  border:1px solid rgba(255,215,0,.5);
+  box-shadow:0 0 16px rgba(255,215,0,.16);
+}
+
+/* ============================================================
+   三张牌：飞出 + 点击翻转
+   ============================================================ */
+.deal{margin:20px auto 4px}
+.deal.hidden,.hint.hidden{display:none}
+.deal-row{display:flex;justify-content:center;align-items:flex-start;gap:clamp(8px,2.6vw,24px);flex-wrap:nowrap}
+.card-slot{
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  opacity:0;transform:translateY(60px) scale(.55) rotate(-6deg);
+  transition:opacity .6s ease,transform .8s cubic-bezier(.2,.95,.3,1.15);
+}
+.card-slot.dealt{opacity:1;transform:none}
+.card-slot:nth-child(1).dealt{transition-delay:.02s}
+.card-slot:nth-child(2).dealt{transition-delay:.16s}
+.card-slot:nth-child(3).dealt{transition-delay:.30s}
+.card-slot .card:hover{transform:translateY(-7px)}
+.card-label{
+  font-size:clamp(11px,2.6vw,14px);color:var(--gold-soft);letter-spacing:2px;
+  text-shadow:0 0 10px rgba(255,215,0,.35);
+}
+@keyframes cardPulse{
+  0%,100%{box-shadow:inset 0 0 0 4px rgba(255,215,0,.07),0 0 14px rgba(255,215,0,.28),0 10px 26px rgba(0,0,0,.5)}
+  50%{box-shadow:inset 0 0 0 4px rgba(255,215,0,.1),0 0 28px rgba(255,215,0,.6),0 10px 26px rgba(0,0,0,.5)}
+}
+.card-slot .card:not(.flipped) .card-back{animation:cardPulse 2.4s ease-in-out infinite}
+.hint{margin-top:18px;font-size:clamp(12px,2.8vw,14px);color:#d9c8f2;letter-spacing:1px}
+.hint b{color:var(--gold)}
+
+/* ============================================================
+   综合解析区域（平滑展开）
+   ============================================================ */
+.reading{
+  max-height:0;opacity:0;overflow:hidden;
+  transform:translateY(24px);
+  transition:max-height 1.1s ease,opacity .85s ease,transform 1s ease,margin-top .8s ease;
+  margin-top:0;
+}
+.reading.show{max-height:2600px;opacity:1;transform:none;margin-top:34px}
+.reading-inner{
+  max-width:760px;margin:0 auto;text-align:left;
+  padding:clamp(20px,4vw,32px);
+  border-radius:18px;
+  background:linear-gradient(155deg,rgba(43,18,82,.92),rgba(18,6,38,.94));
+  border:1px solid rgba(255,215,0,.35);
+  box-shadow:0 0 40px rgba(255,215,0,.12),inset 0 0 40px rgba(0,240,255,.05),0 20px 50px rgba(0,0,0,.5);
+}
+.reading-title{
+  text-align:center;font-size:clamp(18px,4.4vw,26px);color:var(--gold);
+  letter-spacing:3px;margin-bottom:6px;text-shadow:0 0 14px rgba(255,215,0,.4);
+}
+.reading-sub{text-align:center;font-size:12px;color:#b9a4d6;letter-spacing:2px;margin-bottom:22px}
+.synthesis{
+  font-size:clamp(14px,3.2vw,16px);line-height:2;color:#f1e7ff;
+  padding:18px 20px;border-left:2px solid var(--gold);
+  background:rgba(255,215,0,.05);border-radius:0 12px 12px 0;
+  margin-bottom:24px;
+}
+.synthesis em{color:var(--gold-soft);font-style:normal}
+.mini-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:24px}
+.mini-card{
+  padding:16px;border-radius:12px;
+  background:rgba(255,255,255,.035);border:1px solid rgba(255,215,0,.2);
+}
+.mini-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.mini-emoji{font-size:24px}
+.mini-name{font-size:14px;font-weight:700;color:#fff;flex:1}
+.mini-ori{font-size:10px;padding:2px 7px;border-radius:12px;color:var(--gold);border:1px solid rgba(255,215,0,.45)}
+.mini-ori.rev{color:#a9f6ff;border-color:rgba(0,240,255,.45)}
+.mini-role{font-size:10px;color:#b9a4d6;letter-spacing:1px;margin-bottom:6px}
+.mini-card p{font-size:12.5px;line-height:1.85;color:#dfd2f2}
+.slogan-box{
+  text-align:center;padding:18px;border-radius:12px;
+  background:linear-gradient(100deg,rgba(0,240,255,.08),rgba(255,215,0,.1));
+  border:1px dashed rgba(255,215,0,.45);
+}
+.slogan-box .slogan-label{font-size:11px;color:#b9a4d6;letter-spacing:2px;margin-bottom:8px}
+.slogan-box .slogan-text{font-size:clamp(15px,3.6vw,20px);color:var(--gold-soft);font-weight:700;text-shadow:0 0 12px rgba(255,215,0,.4)}
+.slogan-box .btn{margin-top:14px;padding:9px 20px;font-size:12px}
+.actions{text-align:center;margin-top:24px}
+
+/* ============================================================
+   页脚
+   ============================================================ */
+.footer{
+  position:relative;z-index:2;
+  margin-top:46px;padding:18px 12px;text-align:center;
+  font-size:11px;color:#8c7aa8;letter-spacing:.5px;
+  border-top:1px solid rgba(255,215,0,.1);
+}
+.toast{
+  position:fixed;left:50%;bottom:32px;transform:translate(-50%,20px);
+  z-index:99;padding:10px 22px;border-radius:999px;
+  background:rgba(18,6,38,.95);border:1px solid var(--gold);
+  color:var(--gold-soft);font-size:13px;
+  opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* 窄屏微调 */
+@media(max-width:420px){
+  .app{padding:28px 10px 48px}
+  .card-slot .card{width:clamp(88px,26vw,110px)}
+  .mini-grid{grid-template-columns:1fr}
+}
+
+/* ============================================================
+   授权门：未验证时覆盖全页
+   ============================================================ */
+.gate{
+  position:fixed;inset:0;z-index:1000;
+  display:flex;align-items:center;justify-content:center;padding:20px;
+  background:radial-gradient(ellipse at 50% 28%,#2c1051 0%,#150729 55%,#080212 100%);
+  overflow-y:auto;
+}
+.gate-card{
+  width:min(470px,100%);padding:clamp(26px,6vw,40px);border-radius:20px;text-align:center;
+  background:linear-gradient(155deg,rgba(43,18,82,.96),rgba(18,6,38,.97));
+  border:1px solid rgba(255,215,0,.4);
+  box-shadow:0 0 50px rgba(255,215,0,.13),0 24px 60px rgba(0,0,0,.6);
+}
+.gate-glyph{font-size:38px;filter:drop-shadow(0 0 14px rgba(255,215,0,.65))}
+.gate-card h2{font-size:clamp(18px,4.4vw,24px);color:var(--gold-soft);letter-spacing:2px;margin:14px 0 8px}
+.gate-desc{font-size:12px;color:#bba7d6;line-height:1.8;margin-bottom:24px}
+.gate-input-row{display:flex;gap:9px;flex-wrap:wrap}
+.gate-input-row input{
+  flex:1;min-width:190px;padding:12px 14px;border-radius:9px;outline:none;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,215,0,.3);
+  color:#fff;font-size:14px;font-family:Consolas,Monaco,monospace;letter-spacing:1px;
+}
+.gate-input-row input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,215,0,.09)}
+.gate-input-row input::placeholder{color:#7d6b98;letter-spacing:0}
+.gate-input-row .btn{padding:12px 20px;white-space:nowrap}
+.gate-msg{min-height:20px;margin-top:14px;font-size:12px;line-height:1.7}
+.gate-msg.err{color:#ff9db0}
+.gate-msg.ok{color:#8ff0c0}
+.gate-foot{margin-top:22px;padding-top:16px;border-top:1px solid rgba(255,215,0,.14);
+  display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  font-size:10px;color:#8e7bab;letter-spacing:.5px}
+.gate-foot a{color:var(--gold);text-decoration:none}
+.gate-foot a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+
+<!-- ===== 背景星空（元素由 JS 生成，样式为纯 CSS 动画） ===== -->
+<div id="sky" aria-hidden="true">
+  <div class="aurora a1"></div><div class="aurora a2"></div><div class="aurora a3"></div>
+</div>
+
+<!-- ===== SVG 图形库：牌背金色几何星月（全站复用，零外链） ===== -->
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff3c4"/><stop offset="35%" stop-color="#ffd700"/>
+      <stop offset="70%" stop-color="#d4af37"/><stop offset="100%" stop-color="#8b6508"/>
+    </linearGradient>
+    <g id="backArt" fill="none" stroke="url(#goldGradient)" stroke-width=".9">
+      <rect x="7" y="7" width="86" height="146" rx="3" stroke-width="1.2"/>
+      <rect x="11" y="11" width="78" height="138" rx="2" stroke-width=".5" opacity=".7"/>
+      <rect x="15" y="15" width="70" height="130" rx="1" stroke-width=".4" opacity=".45" stroke-dasharray="3 3"/>
+      <path d="M15 28 Q15 15 28 15 M85 28 Q85 15 72 15 M15 132 Q15 145 28 145 M85 132 Q85 145 72 145" stroke-width=".7"/>
+      <circle cx="50" cy="80" r="27" stroke-width=".8"/>
+      <circle cx="50" cy="80" r="23" stroke-width=".4" stroke-dasharray="1.5 3"/>
+      <circle cx="50" cy="80" r="18" stroke-width=".5" opacity=".8"/>
+      <path d="M50 48 V60 M50 100 V112 M18 80 H30 M70 80 H82 M27 57 L36 66 M64 94 L73 103 M73 57 L64 66 M36 94 L27 103" stroke-width=".6"/>
+      <path d="M52 66 A14 14 0 1 0 64 88 A11 11 0 1 1 52 66 Z" fill="url(#goldGradient)" stroke="none" opacity=".92"/>
+      <path d="M61 69 l1.2 3.2 3.2 1.2 -3.2 1.2 -1.2 3.2 -1.2 -3.2 -3.2 -1.2 3.2 -1.2 Z" fill="url(#goldGradient)" stroke="none"/>
+      <path d="M50 30 l3 5 -3 5 -3 -5 Z M50 120 l3 5 -3 5 -3 -5 Z" fill="url(#goldGradient)" stroke="none" opacity=".85"/>
+      <circle cx="26" cy="42" r="1" fill="url(#goldGradient)" stroke="none"/>
+      <circle cx="74" cy="42" r="1" fill="url(#goldGradient)" stroke="none"/>
+      <circle cx="26" cy="118" r="1" fill="url(#goldGradient)" stroke="none"/>
+      <circle cx="74" cy="118" r="1" fill="url(#goldGradient)" stroke="none"/>
+    </g>
+  </defs>
+</svg>
+
+<!-- ===== 授权门：验证通过后才显示塔罗内容 ===== -->
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <div class="gate-glyph">✦</div>
+    <h2>塔罗盲抽 · 授权验证</h2>
+    <p class="gate-desc">请输入授权码，开启今日的心灵指引</p>
+    <div class="gate-input-row">
+      <input id="codeInput" type="text" placeholder="请输入授权码" autocomplete="off" spellcheck="false">
+      <button class="btn" id="redeemBtn">🔓 解锁</button>
+    </div>
+    <p class="gate-msg" id="gateMsg"></p>
+    <div class="gate-foot">
+      <span>授权码由卖家提供 · 输入一次后本机自动记住</span>
+    </div>
+  </div>
+</div>
+
+<main class="app">
+  <h1 class="title">✦ 塔罗盲抽 · 心灵指引 ✦</h1>
+  <p class="subtitle">静下心来，让宇宙替你选三张牌</p>
+  <div class="divider"></div>
+
+  <!-- 首页：单张发光牌背 -->
+  <section class="hero" id="hero">
+    <div class="card">
+      <div class="card-inner">
+        <div class="card-face card-back">
+          <svg class="back-svg" viewBox="0 0 100 160"><use href="#backArt"/></svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <button class="btn" id="startBtn">🔮 深呼吸，洗牌抽取指引</button>
+
+  <!-- 洗牌后：三张牌背 -->
+  <section class="deal hidden" id="deal">
+    <div class="deal-row" id="dealRow"></div>
+  </section>
+  <p class="hint hidden" id="hint">依次点击三张牌，揭开属于你的指引 · <b id="progress">0 / 3</b></p>
+
+  <!-- 综合解析 -->
+  <section class="reading" id="reading">
+    <div class="reading-inner">
+      <h2 class="reading-title">✧ 专属综合指引 ✧</h2>
+      <p class="reading-sub">THE MESSAGE FROM THE UNIVERSE</p>
+      <div class="synthesis" id="synthesis"></div>
+      <div class="mini-grid" id="miniGrid"></div>
+      <div class="slogan-box">
+        <div class="slogan-label">今日魔法 Slogan · 点击复制</div>
+        <div class="slogan-text" id="sloganText">宇宙的齿轮已为你转动</div>
+        <button class="btn ghost" id="copyBtn">📋 复制这句咒语</button>
+      </div>
+      <div class="actions"><button class="btn" id="resetBtn">🔄 重新洗牌</button></div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">本占卜仅趣味心理参考，请理性看待，命运掌握在自己手中</footer>
+<div class="toast" id="toast">已复制到剪贴板 ✨</div>
+
+<script>
+/* ============================================================
+   1. 大阿尔卡那 22 张牌数据（含正逆位解读与短句）
+   ============================================================ */
+const MAJOR_ARCANA = [
+  {en:"The Fool",cn:"愚者",emoji:"🃏",kw:"新起点 · 自由 · 信任",
+   up:"你正站在一段崭新旅程的起点。放下过度的思虑，像孩子一样相信自己，宇宙会为勇敢迈出第一步的你铺路。",
+   rev:"也许你正因害怕未知而迟迟不敢出发。别急，慢一点也没关系——先看看脚下，再决定要不要跳。",
+   gu:"一段全新的旅程正在你脚下展开",gr:"你在出发前踌躇，需要多一点对自己的信任"},
+
+  {en:"The Magician",cn:"魔术师",emoji:"✨",kw:"创造 · 行动 · 资源",
+   up:"你手中已经握有实现愿望所需的一切。专注你的意图，把想法落成行动，魔法就在你指尖。",
+   rev:"能量有些分散，你或许在怀疑自己的能力。收回向外张望的目光，答案其实一直藏在你手里。",
+   gu:"你已拥有把想法变成现实的力量",gr:"你低估了自己，能量需要重新聚焦"},
+
+  {en:"The High Priestess",cn:"女祭司",emoji:"🌙",kw:"直觉 · 静默 · 内在智慧",
+   up:"答案尚未浮现，是因为它还在安静的地方等你。相信直觉，允许自己什么都不做，只是聆听。",
+   rev:"外界的声音太吵，盖过了你内心的低语。给自己一段独处，把被忽略的感受重新找回来。",
+   gu:"你的直觉已经知道答案，只需安静聆听",gr:"你需要从喧嚣中抽离，重新听见内心"},
+
+  {en:"The Empress",cn:"皇后",emoji:"🌸",kw:"丰盛 · 滋养 · 美好",
+   up:"生活正在温柔地滋养你。无论是关系还是创作，都处在蓬勃生长的时节，允许自己享受这份丰盛。",
+   rev:"你可能在照顾所有人，却忘了照顾自己。先填满自己的杯子，爱才会自然地流出去。",
+   gu:"丰盛与滋养正在你的生活中生长",gr:"你付出太多，需要先好好滋养自己"},
+
+  {en:"The Emperor",cn:"皇帝",emoji:"👑",kw:"秩序 · 责任 · 稳固",
+   up:"是时候为生活建立清晰的秩序了。你的责任感与决断力，正把混乱一点点整理成安稳的模样。",
+   rev:"过度的控制让你和自己都感到紧绷。试着松开一点缰绳，柔性也是一种力量。",
+   gu:"建立秩序与边界，你会感到踏实",gr:"你需要松动过度的控制，允许一点柔软"},
+
+  {en:"The Hierophant",cn:"教皇",emoji:"📜",kw:"传承 · 指引 · 信念",
+   up:"一位引路人或一套成熟的方法，正好能帮你少走弯路。开放地学习，传统里有你需要的智慧。",
+   rev:"既有的规则不再适合你。你有勇气走出自己的路，哪怕它看起来不那么“标准”。",
+   gu:"向经验与指引学习，会有所收获",gr:"你正在挣脱旧框架，寻找自己的信念"},
+
+  {en:"The Lovers",cn:"恋人",emoji:"💕",kw:"联结 · 选择 · 真诚",
+   up:"一段真诚的连接正在靠近，或你正面临关乎内心的选择。听从价值观，而非利弊清单。",
+   rev:"关系里出现了摇摆或失衡。先诚实地面对自己想要什么，才能给出真实的承诺。",
+   gu:"真诚的连接与忠于内心的选择正在发生",gr:"你需要先厘清自己的真心，再谈选择"},
+
+  {en:"The Chariot",cn:"战车",emoji:"🏇",kw:"意志 · 前进 · 胜利",
+   up:"方向已经明确，握紧缰绳向前冲吧。你的意志力足以驾驭眼前的局面，胜利属于坚定的人。",
+   rev:"你可能在用蛮力硬撑。停下来校准方向，比盲目加速更重要。",
+   gu:"坚定意志，向前冲刺就能抵达",gr:"别只顾用力，先确认方向是否正确"},
+
+  {en:"Strength",cn:"力量",emoji:"🦁",kw:"勇气 · 温柔 · 内在力量",
+   up:"真正的强大是温柔的。你正以耐心与柔软驯服内心的狮子，这比你以为的更有力量。",
+   rev:"自我怀疑正在消耗你。不必用强硬证明自己，允许脆弱，也是一种勇敢。",
+   gu:"温柔的坚持，正在驯服你内心的野兽",gr:"别用强硬掩饰不安，柔软同样有力量"},
+
+  {en:"The Hermit",cn:"隐者",emoji:"🏮",kw:"独处 · 内省 · 智慧",
+   up:"你正处在沉淀期。提着灯独自走过的路，会让你看清真正重要的事。不必急着回到人群。",
+   rev:"独处变成了孤立。适度向信任的人伸出手，智慧也需要被分享才会发光。",
+   gu:"沉淀与独处，正让你看清前行的方向",gr:"独处过久，你需要重新与世界连接"},
+
+  {en:"Wheel of Fortune",cn:"命运之轮",emoji:"🎡",kw:"转机 · 循环 · 时机",
+   up:"轮子开始转动了。变化带来的不确定，正是新机会的入口。顺势而为，好运正在路上。",
+   rev:"你感觉卡在原地，但停滞也是轮转的一部分。耐心等候，低谷之后自会上扬。",
+   gu:"转机已至，顺势而为会有惊喜",gr:"暂时的停滞，是新一轮转动前的蓄力"},
+
+  {en:"Justice",cn:"正义",emoji:"⚖️",kw:"公平 · 真相 · 因果",
+   up:"事实会给出公正的答复。保持诚实与平衡，你付出的努力终将被看见。",
+   rev:"你可能对自己或他人不够公平。放下偏见，真相需要被温柔而坦诚地面对。",
+   gu:"公平与真相终会浮现，保持坦诚",gr:"先放下偏见，才能看见真正的公平"},
+
+  {en:"The Hanged Man",cn:"倒吊人",emoji:"🙃",kw:"暂停 · 换个角度 · 等待",
+   up:"暂停不是失败。换一个角度看，困住你的结也许正从另一面松开。允许自己“什么都不做”。",
+   rev:"无谓的牺牲已经够了。你不是在等待顿悟，而是在逃避决定。是时候动了。",
+   gu:"换个视角，暂停中藏着新的答案",gr:"别再等待，牺牲换不来真正的转机"},
+
+  {en:"Death",cn:"死神",emoji:"🦋",kw:"结束 · 转化 · 重生",
+   up:"一个阶段真的结束了。别害怕，只有落叶归根，春天才有新芽。你正在蜕变。",
+   rev:"你抓着已经过去的事不肯放手。允许告别，才能给新的自己腾出位置。",
+   gu:"旧章已经落幕，蜕变正在悄然发生",gr:"你在挽留过去，需要勇气说再见"},
+
+  {en:"Temperance",cn:"节制",emoji:"🏺",kw:"平衡 · 耐心 · 调和",
+   up:"慢下来，把不同的部分调和成自己的节奏。你正在找到刚好的温度与比例。",
+   rev:"生活有些失衡，要么太紧要么太散。回到中间，一点点调整，不必一步到位。",
+   gu:"平衡与耐心，正把日子调成刚好",gr:"你需要把失衡的生活重新调和"},
+
+  {en:"The Devil",cn:"恶魔",emoji:"⛓️",kw:"欲望 · 束缚 · 阴影",
+   up:"看清那条拴住自己的锁链吧——它也许没你以为的那么牢。觉察，就是挣脱的开始。",
+   rev:"你正在松绑。那些曾控制你的执念开始松动，自由的感觉有点陌生，但很真实。",
+   gu:"觉察束缚，是挣脱的第一步",gr:"你正在挣脱枷锁，走向自由"},
+
+  {en:"The Tower",cn:"高塔",emoji:"🗼",kw:"突变 · 觉醒 · 重建",
+   up:"突如其来的变化打碎了旧的结构，虽然震惊，但虚假的地基本就不该留存。真相让你自由。",
+   rev:"你在抗拒一场必要的改变。风暴无法避免，但你可以选择站在哪里重建。",
+   gu:"旧结构崩塌，为真实的重建腾出空间",gr:"别抗拒改变，重建的主动权在你手里"},
+
+  {en:"The Star",cn:"星星",emoji:"⭐",kw:"希望 · 治愈 · 灵感",
+   up:"夜空中最温柔的那颗星正在为你闪耀。伤口正在愈合，希望值得你重新相信。",
+   rev:"你暂时看不见星光，但它从未熄灭。允许自己慢慢来，治愈不是线性的。",
+   gu:"希望与治愈正温柔地照亮你",gr:"星光暂隐，但希望从未离开"},
+
+  {en:"The Moon",cn:"月亮",emoji:"🌕",kw:"潜意识 · 迷雾 · 直觉",
+   up:"事情还不像看上去那样清晰。在迷雾里，跟着感觉走，梦境与直觉会给你线索。",
+   rev:"迷雾正在散去，混淆逐渐厘清。你快要分得清什么是真、什么是想象了。",
+   gu:"迷雾之中，直觉是你的地图",gr:"迷雾正在散开，真相渐渐清晰"},
+
+  {en:"The Sun",cn:"太阳",emoji:"☀️",kw:"喜悦 · 成功 · 活力",
+   up:"阳光正毫无保留地洒在你身上。喜悦、清晰与生命力都属于你，大方地接受它吧。",
+   rev:"快乐被乌云暂时遮住，但它没有消失。允许自己休息，能量会慢慢回来。",
+   gu:"喜悦与光亮正毫无保留地降临",gr:"阳光被云遮住，但温暖仍在"},
+
+  {en:"Judgement",cn:"审判",emoji:"📯",kw:"觉醒 · 召唤 · 更新",
+   up:"一个更真实的自己正在被唤醒。回应内心的召唤，你准备好翻开新的一页了。",
+   rev:"你听见了召唤却还在犹豫。不必等到完美，此刻的回应就已经足够。",
+   gu:"觉醒的号角响起，新篇章正在开启",gr:"你听见召唤，需要一点勇气去回应"},
+
+  {en:"The World",cn:"世界",emoji:"🌍",kw:"圆满 · 完成 · 新篇章",
+   up:"一个循环圆满完成了。请好好庆祝走过来的路，然后带着这份完整，走向下一程。",
+   rev:"只差最后一步就能圆满。别在终点前分心，把未完成的小事收个尾。",
+   gu:"一个阶段圆满，你值得好好庆祝",gr:"只差一步，把最后的小事收尾"}
+];
+
+const ROLES = ["现状","阻碍","建议"];
+const SLOGANS = [
+  "宇宙的齿轮已为你转动",
+  "星光已为你点亮前路，慢慢走就好",
+  "相信直觉，答案自会浮现",
+  "你比想象中更接近答案",
+  "每一次抽牌，都是与自己的温柔对话",
+  "愿你带着这份光，走进新的一天",
+  "星辰低语：你终会抵达想去的地方"
+];
+
+/* ============================================================
+   2. 工具函数
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const rand = arr => arr[Math.floor(Math.random()*arr.length)];
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+function showToast(msg){
+  const t=$("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(showToast.timer); showToast.timer=setTimeout(()=>t.classList.remove("show"),2000);
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+/* 生成星空（JS 定位，视觉由 CSS 完成） */
+(function buildSky(){
+  const sky=$("sky"), frag=document.createDocumentFragment();
+  for(let i=0;i<130;i++){
+    const s=document.createElement("i");
+    s.className="star";
+    s.style.left=(Math.random()*100).toFixed(2)+"%";
+    s.style.top=(Math.random()*100).toFixed(2)+"%";
+    s.style.setProperty("--s",(Math.random()*2+1).toFixed(1)+"px");
+    s.style.setProperty("--d",(Math.random()*3+2).toFixed(1)+"s");
+    s.style.setProperty("--delay",(Math.random()*6).toFixed(1)+"s");
+    frag.appendChild(s);
+  }
+  sky.appendChild(frag);
+})();
+
+/* ============================================================
+   3. 抽牌流程
+   ============================================================ */
+let state="idle";          // idle -> shuffling -> choosing -> done
+let picked=[];             // 本轮抽到的三张牌
+let flippedCount=0;
+
+/* 牌背 HTML（复用 SVG 图形） */
+const backHTML='<div class="card-face card-back"><svg class="back-svg" viewBox="0 0 100 160"><use href="#backArt"/></svg></div>';
+
+function startShuffle(){
+  if(state!=="idle") return;
+  state="shuffling";
+  const btn=$("startBtn"); btn.disabled=true; btn.textContent="🌀 洗牌中，请深呼吸…";
+  const hero=$("hero"); hero.classList.add("shuffling");
+
+  setTimeout(()=>{
+    hero.classList.add("vanish");
+    buildDeal();
+    $("deal").classList.remove("hidden");
+    $("hint").classList.remove("hidden");
+    // 触发飞出动画
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      document.querySelectorAll(".card-slot").forEach(s=>s.classList.add("dealt"));
+    }));
+    setTimeout(()=>{hero.style.display="none";},500);
+    state="choosing";
+  },1250);
+}
+
+function buildDeal(){
+  const row=$("dealRow"); row.innerHTML="";
+  picked=shuffle(MAJOR_ARCANA).slice(0,3).map(card=>({
+    card, reversed:Math.random()<.5
+  }));
+  flippedCount=0; $("progress").textContent="0 / 3";
+
+  picked.forEach((item,index)=>{
+    const slot=document.createElement("div");
+    slot.className="card-slot";
+    const rev=item.reversed;
+    const oriText=rev?"逆位":"正位";
+    slot.innerHTML=
+      '<div class="card" data-index="'+index+'">'+
+        '<div class="card-inner">'+backHTML+
+          '<div class="card-face card-front'+(rev?' is-reversed':'')+'">'+
+            '<span class="ori-badge'+(rev?' rev':'')+'">'+oriText+'</span>'+
+            '<div class="front-emoji">'+item.card.emoji+'</div>'+
+            '<div class="front-en">'+escapeHtml(item.card.en)+'</div>'+
+            '<div class="front-cn">'+escapeHtml(item.card.cn)+'</div>'+
+            '<div class="front-kw">'+escapeHtml(item.card.kw)+'</div>'+
+          '</div>'+
+        '</div>'+
+      '</div>'+
+      '<div class="card-label">'+ROLES[index]+'</div>';
+    slot.querySelector(".card").addEventListener("click",()=>flipCard(index));
+    row.appendChild(slot);
+  });
+}
+
+function flipCard(index){
+  if(state!=="choosing") return;
+  const card=document.querySelector('.card[data-index="'+index+'"]');
+  if(card.classList.contains("flipped")) return;
+  card.classList.add("flipped");
+  flippedCount++;
+  $("progress").textContent=flippedCount+" / 3";
+  if(flippedCount===3){
+    state="done";
+    setTimeout(showReading,950);
+  }
+}
+
+/* ============================================================
+   4. 综合解析文案生成
+   ============================================================ */
+function buildSynthesis(){
+  const [a,b,c]=picked.map(x=>x.card);
+  const ga=picked[0].reversed?a.gr:a.gu;
+  const gb=picked[1].reversed?b.gr:b.gu;
+  const gc=picked[2].reversed?c.gr:c.gu;
+  const templates=[
+    '此刻的你，正走在《'+a.cn+'》所映照的路上——'+ga+'。而《'+b.cn+'》像一位诚实的守望者提醒你：'+gb+'。别担心，《'+c.cn+'》已经在前方为你亮起一盏灯：'+gc+'。',
+    '这一次抽牌，宇宙把三段温柔的提示交到了你手里。关于当下，《'+a.cn+'》说：'+ga+'。关于阻碍，《'+b.cn+'》轻轻提醒：'+gb+'。关于下一步，《'+c.cn+'》给出的建议是：'+gc+'。把它们放在一起看，你会发现答案早已在心里。',
+    '《'+a.cn+'》描述了你此刻的模样——'+ga+'；《'+b.cn+'》指出了横在眼前的功课——'+gb+'；而《'+c.cn+'》则是给你的温柔嘱托——'+gc+'。慢慢来，你走出的每一步都算数。'
+  ];
+  return rand(templates);
+}
+
+function showReading(){
+  $("synthesis").textContent=buildSynthesis();
+  $("miniGrid").innerHTML=picked.map((item,i)=>{
+    const {card,reversed}=item;
+    return '<div class="mini-card">'+
+      '<div class="mini-top"><span class="mini-emoji">'+card.emoji+'</span>'+
+        '<span class="mini-name">'+escapeHtml(card.en)+' '+escapeHtml(card.cn)+'</span>'+
+        '<span class="mini-ori'+(reversed?' rev':'')+'">'+(reversed?'逆位':'正位')+'</span></div>'+
+      '<div class="mini-role">'+ROLES[i]+' · '+escapeHtml(card.kw)+'</div>'+
+      '<p>'+escapeHtml(reversed?card.rev:card.up)+'</p>'+
+    '</div>';
+  }).join("");
+  $("sloganText").textContent=rand(SLOGANS);
+  $("reading").classList.add("show");
+  setTimeout(()=>$("reading").scrollIntoView({behavior:"smooth",block:"start"}),350);
+}
+
+/* ============================================================
+   5. 重新洗牌 / 复制 Slogan
+   ============================================================ */
+function reset(){
+  state="idle"; flippedCount=0;
+  $("reading").classList.remove("show");
+  $("deal").classList.add("hidden");
+  $("hint").classList.add("hidden");
+  document.querySelectorAll(".card-slot").forEach(s=>{s.classList.remove("dealt");s.remove();});
+  const hero=$("hero");
+  hero.style.display=""; hero.classList.remove("vanish","shuffling");
+  const btn=$("startBtn"); btn.disabled=false; btn.textContent="🔮 深呼吸，洗牌抽取指引";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+$("startBtn").addEventListener("click",startShuffle);
+$("resetBtn").addEventListener("click",()=>{
+  reset();
+  // “重新洗牌”意为立即开启新一轮，保留仪式感
+  setTimeout(startShuffle,600);
+});
+$("copyBtn").addEventListener("click",async()=>{
+  const text=$("sloganText").textContent;
+  try{
+    if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);}
+    else{
+      const ta=document.createElement("textarea");
+      ta.value=text; ta.style.position="fixed";ta.style.opacity="0";
+      document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();
+    }
+    showToast("已复制到剪贴板 ✨");
+  }catch(e){showToast("复制失败，请长按文字手动复制");}
+});
+
+/* ============================================================
+   6. 授权码闸门（最简单模式）
+   统一授权码 TAROT888；验证通过后写入 localStorage，
+   下次打开自动解锁，无需再次输入。
+   ============================================================ */
+(function initGate(){
+  const gate=$("gate"), input=$("codeInput"), btn=$("redeemBtn"), msg=$("gateMsg");
+  const CODE="TAROT888";          // 统一授权码，改这里即可更换
+  const STORE_KEY="tarot_unlocked";
+
+  function setMsg(text,type){ msg.textContent=text; msg.className="gate-msg"+(type?" "+type:""); }
+  function unlock(){ gate.style.display="none"; }
+
+  /* 已验证过 → 直接放行 */
+  if(localStorage.getItem(STORE_KEY)===CODE){ unlock(); return; }
+
+  function submit(){
+    const value=input.value.trim().toUpperCase();
+    if(value===CODE){
+      localStorage.setItem(STORE_KEY,CODE);
+      setMsg("验证通过，正在开启指引…","ok");
+      setTimeout(unlock,350);
+    }else{
+      setMsg("授权码错误","err");
+    }
+  }
+  btn.addEventListener("click",submit);
+  input.addEventListener("keydown",e=>{ if(e.key==="Enter") submit(); });
+  input.focus();
+})();
+</script>
+</body>
+</html>
